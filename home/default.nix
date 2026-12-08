@@ -9,8 +9,8 @@
     jdk21 maven gradle
     # PostgreSQL client tools (the server runs in OrbStack/Docker)
     postgresql_17
-    # editors
-    neovim
+    # neovim itself comes from programs.neovim below; its plugins need
+    # ripgrep + fd (above), git and a C compiler (/usr/bin/cc from Xcode CLT)
     # Node (Pi coding agent needs >= 22.19); Pi itself is installed with npm, see below
     nodejs_24
     # passwords / GPG
@@ -33,6 +33,21 @@
   };
 
   programs.starship.enable = true;
+
+  # ---- Neovim: lazy.nvim + oil + snacks (config lives in ~/.dotfiles/nvim) ----
+  # The config dir is a symlink to the repo (not the read-only Nix store) so
+  # lazy.nvim can write lazy-lock.json next to it and edits apply instantly.
+  programs.neovim = {
+    enable = true;
+    defaultEditor = true;
+    viAlias = true;
+    vimAlias = true;
+    sideloadInitLua = true; # keep ~/.config/nvim a plain symlink to the repo
+    withPython3 = false;
+    withRuby = false;
+  };
+  xdg.configFile."nvim".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.dotfiles/nvim";
 
   programs.direnv = {
     enable = true;

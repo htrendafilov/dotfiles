@@ -58,12 +58,18 @@
       # Local LLM server (OpenAI API + chat UI) for Apple Silicon.
       # --with-grammar adds xgrammar, which Qwen4's tokenizer code imports.
       { name = "jundot/omlx/omlx"; args = [ "with-grammar" ]; }
+      # Coding agent (opencode.ai). Updates often, so Homebrew rather than nixpkgs.
+      "opencode"
+      # herdr: agent multiplexer that lives in your terminal (herdr.dev)
+      "herdr"
     ];
     casks = [
       "orbstack"     # Docker + lightweight Linux machines
       "utm"          # full Linux VM
       "wezterm"
       "lm-studio"    # local LLMs
+      "claude-code"  # Claude Code CLI (Anthropic)
+      "codex"        # OpenAI Codex CLI
     ];
     masApps = { };
   };
