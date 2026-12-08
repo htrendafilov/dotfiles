@@ -1,0 +1,21 @@
+# Overlay on SearXNG defaults. secret_key is a placeholder:
+# the container overwrites it from SEARXNG_SECRET (see ../.env, gitignored).
+use_default_settings: true
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  default_lang: "auto"
+  formats:
+    - html
+    - json
+
+server:
+  # Inside the compose network only; no host port is published.
+  bind_address: "0.0.0.0"
+  port: 8080
+  limiter: false
+  public_instance: false
+  secret_key: "ultrasecretkey"  # overwritten by ${SEARXNG_SECRET}
+  image_proxy: false
+  method: "GET"

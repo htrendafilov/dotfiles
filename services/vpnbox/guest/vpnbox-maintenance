@@ -1,0 +1,19 @@
+#!/bin/bash
+# Guest side (root). Temporarily open outbound via eth0 (e.g. apt while the VPN
+# is down). "off" restores the kill switch. A reboot always restores it too.
+set -euo pipefail
+case "${1:-status}" in
+  on)
+    nft list chain inet vpnbox output | grep -q 'vpnbox-maintenance' || \
+      nft insert rule inet vpnbox output oifname "eth0" accept comment \"vpnbox-maintenance\"
+    resolvectl dns eth0 192.168.5.2
+    resolvectl default-route eth0 yes
+    echo "MAINTENANCE ON: traffic may bypass the VPN. Run 'vpnbox-maintenance off' when done." ;;
+  off)
+    nft -f /etc/nftables.conf
+    resolvectl dns eth0 '' ; resolvectl default-route eth0 no
+    echo "maintenance off: kill switch active" ;;
+  status)
+    if nft list chain inet vpnbox output | grep -q 'vpnbox-maintenance'; then echo "maintenance: ON (unprotected)"; else echo "maintenance: off (kill switch active)"; fi ;;
+  *) echo "usage: vpnbox-maintenance on|off|status"; exit 2 ;;
+esac

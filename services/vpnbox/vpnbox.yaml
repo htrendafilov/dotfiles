@@ -1,0 +1,48 @@
+# Lima instance "vpnbox": Ubuntu 24.04 arm64 VM whose only way out is AmneziaWG.
+# Create:  limactl create --name vpnbox ~/.dotfiles/services/vpnbox/vpnbox.yaml
+# See README.md in this directory.
+vmType: vz
+os: Linux
+arch: aarch64
+images:
+  - location: "https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-arm64.img"
+    arch: aarch64
+cpus: 4
+memory: 8GiB
+disk: 100GiB
+
+# Default Lima user-mode NAT only (guest 192.168.5.15, host gateway 192.168.5.2).
+# No bridged / vzNAT / socket_vmnet networks: nothing on the LAN can reach the VM.
+networks: []
+
+# No home directory mount. Only the download folder, writable.
+mountType: virtiofs
+mounts:
+  - location: "~/vpnbox/downloads"
+    mountPoint: "/mnt/downloads"
+    writable: true
+
+containerd:
+  system: false
+  user: false
+
+ssh:
+  loadDotSSHPubKeys: false
+  forwardAgent: false
+
+video:
+  display: none
+
+# Forward ONLY qBittorrent's Web UI, to the mini's loopback. Ignore everything else.
+portForwards:
+  - guestIP: "127.0.0.1"
+    guestPort: 8080
+    hostIP: "127.0.0.1"
+    hostPort: 8080
+  - guestIP: "127.0.0.1"
+    guestPortRange: [1, 65535]
+    ignore: true
+  - guestIP: "0.0.0.0"
+    guestIPMustBeZero: false
+    guestPortRange: [1, 65535]
+    ignore: true

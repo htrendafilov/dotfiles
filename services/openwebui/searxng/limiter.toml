@@ -1,0 +1,7 @@
+# Relax bot detection so Open WebUI's server-side JSON queries are not blocked.
+[botdetection.ip_limit]
+link_token = false
+
+[botdetection.ip_lists]
+block_ip = []
+pass_ip = []

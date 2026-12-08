@@ -1,0 +1,67 @@
+# Open WebUI + SearXNG, local LLM via oMLX on the host.
+# First run: ./setup.sh  (generates .env, then docker compose up -d)
+# UI: http://127.0.0.1:3000  and  https://<host>.<tailnet>.ts.net:8443/
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:8080"
+    volumes:
+      - open-webui-data:/app/backend/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      OPENAI_API_BASE_URL: http://host.docker.internal:8000/v1
+      OPENAI_API_KEY: omlx
+      ENABLE_OPENAI_API: "True"
+      ENABLE_OLLAMA_API: "False"
+      ENABLE_WEB_SEARCH: "True"
+      WEB_SEARCH_ENGINE: searxng
+      SEARXNG_QUERY_URL: http://searxng:8080/search?q=<query>
+      WEBUI_URL: ${WEBUI_URL}   # set in .env (gitignored): https://<host>.<tailnet>.ts.net:8443
+      ENABLE_SIGNUP: "True"
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
+    depends_on:
+      - searxng
+    networks:
+      - webui
+
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    # No host ports: reachable only from the compose network.
+    volumes:
+      - ./searxng:/etc/searxng:rw
+      - searxng-data:/var/cache/searxng:rw
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET}
+      SEARXNG_BASE_URL: http://searxng:8080/
+      SEARXNG_BIND_ADDRESS: 0.0.0.0
+      SEARXNG_PORT: "8080"
+      SEARXNG_LIMITER: "false"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+      - DAC_OVERRIDE
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "1"
+    networks:
+      - webui
+
+networks:
+  webui:
+    name: openwebui
+
+volumes:
+  open-webui-data:
+  searxng-data:

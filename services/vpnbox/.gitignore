@@ -1,0 +1,4 @@
+# Secrets never go in git (AmneziaWG configs hold private keys)
+*.conf
+!guest/nftables.conf
+*login*.txt

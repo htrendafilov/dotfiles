@@ -1,0 +1,23 @@
+#!/bin/bash
+# Host side (mini). Copy ~/vpnbox/awg0.conf into the vpnbox guest (mode 600),
+# open the kill switch for its Endpoint and start awg-quick@awg0. Idempotent.
+# Never prints the config (it holds the private key).
+set -euo pipefail
+CONF=${1:-$HOME/vpnbox/awg0.conf}
+LIMACTL=${LIMACTL:-limactl}
+[ -f "$CONF" ] || { echo "Missing $CONF  (copy it with: scp awg0.conf mini:~/vpnbox/)"; exit 1; }
+chmod 600 "$CONF"
+grep -qE '^[[:space:]]*PrivateKey' "$CONF" || { echo "$CONF has no PrivateKey: export the AmneziaWG *native .conf* from the Amnezia app"; exit 1; }
+[ "$($LIMACTL list vpnbox --format '{{.Status}}')" = Running ] || $LIMACTL start --tty=false vpnbox
+ep=$(sed -n 's/^[[:space:]]*Endpoint[[:space:]]*=[[:space:]]*//p' "$CONF" | tr -d '\r[:space:]' | head -n1)
+port=${ep##*:}; host=${ep%:*}; host=${host#[}; host=${host%]}
+if [[ $host =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then epnew="$host:$port"
+elif [[ $host == *:* ]]; then epnew="[$host]:$port"
+else
+  ip=$(dig +short A "$host" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | head -n1)
+  [ -n "$ip" ] || { echo "Cannot resolve VPN endpoint hostname"; exit 1; }
+  epnew="$ip:$port"; echo "Endpoint hostname resolved on the host (pinned to $ip)"
+fi
+tr -d '\r' < "$CONF" | sed -E "s|^([[:space:]]*Endpoint[[:space:]]*=[[:space:]]*).*|\1${epnew}|" | \
+  $LIMACTL shell --workdir / vpnbox sudo sh -c 'umask 077; mkdir -p /etc/amnezia/amneziawg && cat > /etc/amnezia/amneziawg/awg0.conf.new && mv /etc/amnezia/amneziawg/awg0.conf.new /etc/amnezia/amneziawg/awg0.conf'
+$LIMACTL shell --workdir / vpnbox sudo /usr/local/sbin/vpnbox-apply-config
