@@ -53,6 +53,8 @@
     # oMLX is not in homebrew-core: third-party tap with a custom clone URL.
     taps = [
       { name = "jundot/omlx"; clone_target = "https://github.com/jundot/omlx"; }
+      # omp (omp.sh) ships its Homebrew formula from its own tap.
+      { name = "can1357/tap"; clone_target = "https://github.com/can1357/homebrew-tap"; }
     ];
     brews = [
       # Local LLM server (OpenAI API + chat UI) for Apple Silicon.
@@ -62,6 +64,11 @@
       "opencode"
       # herdr: agent multiplexer that lives in your terminal (herdr.dev)
       "herdr"
+      # omp (omp.sh, oh-my-pi): terminal coding agent. Updates often.
+      "can1357/tap/omp"
+      # agent-browser (Vercel): browser automation CLI for AI agents.
+      # After install run `agent-browser install` once (downloads Chrome for Testing).
+      "agent-browser"
     ];
     casks = [
       "orbstack"     # Docker + lightweight Linux machines
@@ -70,6 +77,8 @@
       "lm-studio"    # local LLMs
       "claude-code"  # Claude Code CLI (Anthropic)
       "codex"        # OpenAI Codex CLI
+      "grok-build"   # Grok Build CLI (xAI): grok, agent, agent-host
+      "antigravity-cli"  # Google Antigravity CLI: agy (auto-update disabled; use brew upgrade)
     ];
     masApps = { };
   };
