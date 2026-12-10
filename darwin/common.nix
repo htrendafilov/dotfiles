@@ -14,6 +14,10 @@
   system.stateVersion = 6;
 
   programs.zsh.enable = true;
+  # Do not run compinit in /etc/zshrc: home-manager runs it once in ~/.zshrc.
+  # (Keep programs.zsh.enableCompletion at its default true, otherwise
+  # nix-darwin drops nix-zsh-completions from the system profile.)
+  programs.zsh.enableGlobalCompInit = false;
 
   # ---- Always-on server behaviour ----
   power.sleep.computer = "never";

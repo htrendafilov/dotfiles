@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ pkgs, config, lib, ... }:
 {
   home.stateVersion = "25.11";
 
@@ -26,6 +26,20 @@
     enable = true;
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
+    # fzf-tab must be sourced after compinit (570) and before
+    # zsh-autosuggestions (700) / zsh-syntax-highlighting (1200).
+    # home-manager's programs.zsh.plugins sources plugins at order 900,
+    # i.e. after autosuggestions, so source it explicitly here instead.
+    initContent = lib.mkOrder 650 ''
+      source ${pkgs.zsh-fzf-tab}/share/fzf-tab/fzf-tab.plugin.zsh
+
+      # Let fzf-tab be the only completion menu.
+      zstyle ':completion:*' menu no
+      # Keep git's own ordering (recent branches first) for git checkout.
+      zstyle ':completion:*:git-checkout:*' sort false
+      # Preview directory contents when completing cd.
+      zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
+    '';
     shellAliases = {
       ll = "eza -la --git";
       rebuild = "sudo darwin-rebuild switch --flake ~/.dotfiles";
@@ -56,12 +70,27 @@
 
   programs.git = {
     enable = true;
+    lfs.enable = true;
     settings = {
       user.name = "Hristo Trendafilov";
-      # user.email = "...";   # fill in the email you use on GitHub
+      # Default commit email (public / personal projects, incl. ~/mydev).
+      user.email = "hristo@trendafilovi.eu";
       init.defaultBranch = "main";
       pull.rebase = true;
     };
+    # Conditional includes; later matching includes win over earlier ones.
+    includes = [
+      # Work projects under ~/dev/ use the SoftwareOne address.
+      {
+        condition = "gitdir:~/dev/";
+        contents.user.email = "hristo.trendafilov@softwareone.com";
+      }
+      # Exception: the dotfiles repo itself is public/personal.
+      {
+        condition = "gitdir:~/dev/dotfiles/";
+        contents.user.email = "hristo@trendafilovi.eu";
+      }
+    ];
   };
 
   # ---- Pi coding agent (npm: @earendil-works/pi-coding-agent) ----
